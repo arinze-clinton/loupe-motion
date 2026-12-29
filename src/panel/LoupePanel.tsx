@@ -1032,15 +1032,27 @@ function ActiveScenePanel({
                     const widthPct = totalDuration > 0 ? (dur / totalDuration) * 100 : 0;
                     const isActive = p === phase;
                     return (
-                      <Tooltip key={p} label={`${labelFor(p)} · ${formatMs(dur)} · jump here`}>
+                      <Tooltip
+                        key={p}
+                        label={`${labelFor(p)} · ${formatMs(dur)} · jump here`}
+                        // The tooltip's wrapper is the flex item in the strip,
+                        // so it carries the phase's width; the button fills it.
+                        style={{ flex: `0 0 ${widthPct}%`, minWidth: 0, height: '100%' }}
+                      >
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
+                          // Pointer presses are the strip's: it has already
+                          // scrubbed to where you pressed. Some browsers still
+                          // send the click here after a drag, which would snap
+                          // back to the phase's start. Keyboard clicks have
+                          // detail 0, and those do jump to the start.
+                          if (e.detail > 0) return;
                           seek(rangeOf(ranges, p).start);
                         }}
                         style={{
-                          flex: `0 0 ${widthPct}%`,
+                          width: '100%',
                           minWidth: 0,
                           height: '100%',
                           padding: '0 6px',

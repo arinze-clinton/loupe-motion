@@ -34,6 +34,7 @@ export function Tooltip({
   children,
   placement = 'top',
   shortcut,
+  style,
 }: {
   label: string;
   children: React.ReactNode;
@@ -41,6 +42,9 @@ export function Tooltip({
   /** Optional keyboard shortcut, rendered to the right of the label
    *  in a subtler colour (e.g. "Space"). */
   shortcut?: string;
+  /** Extra styles on the wrapper. The wrapper, not the child, is what a
+   *  parent flex row lays out, so sizing in that row belongs here. */
+  style?: React.CSSProperties;
 }) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{ x: number; y: number } | null>(null);
@@ -111,6 +115,7 @@ export function Tooltip({
         style={{
           display: 'inline-flex',
           alignItems: 'center',
+          ...style,
         }}
       >
         {children}
