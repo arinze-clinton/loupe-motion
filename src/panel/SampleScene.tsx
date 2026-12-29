@@ -34,7 +34,18 @@ const SAMPLE_PHASE_LABELS = PAPER_SCENE_PHASES.reduce<Record<string, string>>(
   },
   {},
 );
-const SAMPLE_PHASE_ORDER = PAPER_SCENE_PHASES.map((p) => p.id);
+
+// Built once, outside the component. TimelineProvider registers the scene again
+// whenever its config is a new object, and registering re-renders the panel that
+// renders this sample, so an inline config never settles: React 19 takes the
+// host app down with "Maximum update depth exceeded".
+const SAMPLE_CONFIG = {
+  id: SAMPLE_SCENE_ID,
+  label: 'Sample · Paper slide',
+  phaseOrder: PAPER_SCENE_PHASES.map((p) => p.id),
+  phaseDurations: SAMPLE_PHASE_DURATIONS,
+  phaseLabels: SAMPLE_PHASE_LABELS,
+};
 
 export function SampleScene({ onDismiss }: { onDismiss: () => void }) {
   if (typeof document === 'undefined') return null;
@@ -60,15 +71,7 @@ export function SampleScene({ onDismiss }: { onDismiss: () => void }) {
             gap: 10,
           }}
         >
-          <TimelineProvider
-            config={{
-              id: SAMPLE_SCENE_ID,
-              label: 'Sample · Paper slide',
-              phaseOrder: SAMPLE_PHASE_ORDER,
-              phaseDurations: SAMPLE_PHASE_DURATIONS,
-              phaseLabels: SAMPLE_PHASE_LABELS,
-            }}
-          >
+          <TimelineProvider config={SAMPLE_CONFIG}>
             <SampleCard />
           </TimelineProvider>
         </div>,
