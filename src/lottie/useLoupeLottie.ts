@@ -27,9 +27,11 @@ export type UseLoupeLottieOptions = {
    */
   data?: unknown;
   /**
-   * The DOM node lottie-web mounts into. Typically a `<div>` ref's
-   * current value. If null, the hook is a no-op until a real
-   * element is passed on a later render.
+   * The DOM node lottie-web mounts into. Keep it in state with a
+   * callback ref (`<div ref={setHost} />`), not in `useRef`: a ref's
+   * `current` is still null on the first render and filling it doesn't
+   * render again, so the clip would stay blank. While this is null the
+   * hook is a no-op.
    */
   container: HTMLElement | null;
   /**
@@ -90,14 +92,14 @@ export type UseLoupeLottieResult = {
  * @example
  * ```tsx
  * function Mark() {
- *   const hostRef = useRef<HTMLDivElement | null>(null);
+ *   const [host, setHost] = useState<HTMLDivElement | null>(null);
  *   useLoupeLottie({
  *     src: '/brand/blend.json',
- *     container: hostRef.current,
+ *     container: host,
  *     fps: 24,
  *     totalFrames: 121,
  *   });
- *   return <div ref={hostRef} style={{ width: 220, height: 220 }} />;
+ *   return <div ref={setHost} style={{ width: 220, height: 220 }} />;
  * }
  * ```
  *

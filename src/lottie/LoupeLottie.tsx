@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import {
   useLoupeLottie,
   type UseLoupeLottieOptions,
@@ -36,16 +36,18 @@ export type LoupeLottieProps = Omit<UseLoupeLottieOptions, 'container'> & {
  */
 export function LoupeLottie(props: LoupeLottieProps) {
   const { width = '100%', height = '100%', style, className, ...rest } = props;
-  const hostRef = useRef<HTMLDivElement | null>(null);
+  // State, not a ref: the host doesn't exist during the first render, so
+  // setting it has to render again for the hook to receive it.
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
 
   useLoupeLottie({
     ...rest,
-    container: hostRef.current,
+    container: host,
   });
 
   return (
     <div
-      ref={hostRef}
+      ref={setHost}
       className={className}
       style={{
         width,
